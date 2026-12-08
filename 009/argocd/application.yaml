@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hft-demo-app
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    # Hinweis: Bei einem Fork/eigenen Repo hier die eigene Git-URL eintragen
+    repoURL: https://github.com/bilanzia/cc-hft-ws26.git
+    targetRevision: HEAD
+    path: 009/k8s
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-app
+
+  syncPolicy:
+    automated:
+      prune: true       # Entfernt Ressourcen, die aus Git gelöscht wurden
+      selfHeal: true    # Korrigiert manuelle Änderungen im Cluster automatisch
+    syncOptions:
+      - CreateNamespace=true
